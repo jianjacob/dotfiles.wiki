@@ -15,10 +15,10 @@
 
 ### Signing
 
-#### Confirm commit are signed
+#### Confirm commits are signed
 `git log --show-signature -1`
 
-#### Tell git to sign commits
+#### Tell git to sign commits (SSH)
 ```bash
 git config --global gpg.format ssh
 git config --global user.signingkey <path-to-private-key>
@@ -26,6 +26,27 @@ git config --global commit.gpgsign true
 ```
 > [!NOTE]
 > replace with path to private ssh key (eg: windows -> ~/.ssh/id_ed25519)
+
+#### Tell git to sign commits (GPG)
+
+Win11: Install and configure [Gpg4Win](https://www.gpg4win.org/)
+
+```bash
+git config --global gpg.format openpgp
+git config --global gpg.program "C:/Program Files (x86)/GnuPG/bin/gpg.exe"
+git config --global commit.gpgsign true
+```
+
+#### List GPG keys
+`gpg --list-keys --keyid-format=long`
+
+#### Export GPG key
+`gpg --armor --export YOUR_KEY_ID`
+
+> [!NOTE]
+> KEY_ID is the value after `rsa../`
+
+#### Verify git config
 
 ```bash
 # verify 
