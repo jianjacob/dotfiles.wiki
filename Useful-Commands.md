@@ -1,5 +1,3 @@
-# Useful commands
-
 ## Ubuntu
 
 ### Check who's trying to connect to ssh
