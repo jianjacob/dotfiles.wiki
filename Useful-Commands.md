@@ -1,15 +1,5 @@
 # Useful commands
 
-- [Useful commands](#useful-commands)
-  - [Ubuntu](#ubuntu)
-    - [Check who's trying to connect to ssh](#check-whos-trying-to-connect-to-ssh)
-    - [Unban self from fail2ban](#unban-self-from-fail2ban)
-  - [Github](#github)
-    - [Signing](#signing)
-      - [Confirm commit are signed](#confirm-commit-are-signed)
-      - [Tell git to sign commits](#tell-git-to-sign-commits)
-
-
 ## Ubuntu
 
 ### Check who's trying to connect to ssh
