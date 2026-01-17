@@ -3,12 +3,24 @@
 ### Check who's trying to connect to ssh
 `sudo grep "Failed" /var/log/auth.log | tail -20`
 
-
 > [!NOTE]
 > Block access to port 22, or disable root login
 
 ### Unban self from fail2ban
 `sudo fail2ban-client set sshd unbanip YOUR_IP`
+
+### Check who's listening on ports
+`sudo ss -tlnp`
+
+### Docker on Ubuntu
+
+> [!IMPORTANT]
+> Bind to localhost when mapping ports, eg: `127.0.0.1:8080:80`
+> 
+> Prevents docker skipping firewall rules and opening ports to public.
+
+#### Check Docker's iptables chain
+`sudo iptables -t nat -L DOCKER -n`
 
 
 ## Github
