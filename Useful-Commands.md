@@ -65,3 +65,38 @@ git config --global commit.gpgsign true
 git config --global --get gpg.format
 git config --global --get user.signingkey
 ```
+
+## Homelab
+
+### TinyAuth
+
+Nginx Manager config (guard entire proxy host incl. custom locations)
+```
+# Tinyauth auth request
+auth_request /tinyauth; # can use any path
+error_page 401 = @tinyauth_login;
+auth_request_set $tinyauth_remote_user $upstream_http_remote_user;
+proxy_set_header remote-user $tinyauth_remote_user;
+
+# Exclude common paths
+location ~ ^/(css|js|img|images|fonts|assets|static|login|logout|health|metrics) {
+  auth_request off;
+  proxy_pass $forward_scheme://$server:$port;
+}
+
+# Tinyauth auth request
+location /tinyauth { # use same path from first line
+  internal;
+  proxy_pass http://tinyauth:3000/api/auth/nginx; # replace with tinyauth container:port
+
+  # Pass the request headers
+  proxy_set_header x-forwarded-proto $scheme;
+  proxy_set_header x-forwarded-host $http_host;
+  proxy_set_header x-forwarded-uri $request_uri;
+}
+
+# Tinyauth login redirect
+location @tinyauth_login {
+  return 302 https://auth.example.com/login?redirect_uri=$scheme://$http_host$request_uri; # Replace with your app URL
+}
+```
