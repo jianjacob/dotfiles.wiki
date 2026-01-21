@@ -22,6 +22,31 @@
 #### Check Docker's iptables chain
 `sudo iptables -t nat -L DOCKER -n`
 
+#### Setup iptables for containers running on macvlan
+
+```
+# eg for Nginx Proxy Manager:
+# docker compose service config...
+cap_add: [NET_ADMIN]
+entrypoint: >
+      sh -c "
+      apt-get update && apt-get install -y iptables &&
+      update-alternatives --set iptables /usr/sbin/iptables-legacy &&
+      update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy &&
+      iptables -F &&
+      iptables -P INPUT DROP &&
+      iptables -P FORWARD DROP &&
+      iptables -P OUTPUT ACCEPT &&
+      iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT &&
+      iptables -A INPUT -i lo -j ACCEPT &&
+      iptables -A INPUT -s <ip/subnet> -p tcp --dport 443 -j ACCEPT &&
+      iptables -A INPUT -s <ip/subnet> -p tcp --dport 81 -j ACCEPT &&
+      iptables -A INPUT -p icmp -j ACCEPT &&
+      exec /init
+      "
+# ...docker compose service config
+```
+
 
 ## Github
 
