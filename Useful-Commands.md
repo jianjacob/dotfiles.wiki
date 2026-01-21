@@ -33,20 +33,22 @@ entrypoint: >
       apt-get update && apt-get install -y iptables &&
       update-alternatives --set iptables /usr/sbin/iptables-legacy &&
       update-alternatives --set ip6tables /usr/sbin/ip6tables-legacy &&
-      iptables -F &&
-      iptables -P INPUT DROP &&
-      iptables -P FORWARD DROP &&
-      iptables -P OUTPUT ACCEPT &&
-      iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT &&
-      iptables -A INPUT -i lo -j ACCEPT &&
-      iptables -A INPUT -s <ip/subnet> -p tcp --dport 443 -j ACCEPT &&
-      iptables -A INPUT -s <ip/subnet> -p tcp --dport 81 -j ACCEPT &&
-      iptables -A INPUT -p icmp -j ACCEPT &&
+      iptables -F &&                                                                  # clear any existing rules
+      iptables -P INPUT DROP &&                                                       # drop all incoming requests (block without responding)
+      iptables -P FORWARD DROP &&                                                     # drop all forwarded requests (block without responding)
+      iptables -P OUTPUT ACCEPT &&                                                    # allow outgoing requests from container
+      iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT &&       # maintain any connections the container opened with outside
+      iptables -A INPUT -i lo -j ACCEPT &&                                            # allow container to talk to itself
+      iptables -A INPUT -s <ip/subnet> -p tcp --dport 443 -j ACCEPT &&                # allow incoming requests to port 443 (https)
+      iptables -A INPUT -s <ip/subnet> -p tcp --dport 81 -j ACCEPT &&                 # allow incoming requests to port 81 (nginx proxy man admin ui)
+      iptables -A INPUT -p icmp -j ACCEPT &&                                          # allow pinging the container
       exec /init
       "
 # ...docker compose service config
 ```
 
+> [!NOTE]
+> Many ways to confirm -> try `curl -v telnet://<ip>:<port>` - should establish connection for allowed ports/ips and timeout otherwise (not refuse)
 
 ## Github
 
