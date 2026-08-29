@@ -66,6 +66,24 @@ git config --global commit.gpgsign true
 > [!NOTE]
 > replace with path to private ssh key (eg: windows -> ~/.ssh/id_ed25519)
 
+#### Add allowed signers (if needed)
+```bash
+# check if exists already
+git config --get gpg.ssh.allowedSignersFile
+# otherwise
+touch ~/.ssh/allowed_signers
+echo 'email@domain.com namespaces="git" '$(cat ~/.ssh/<signing_key>.pub) >> ~/.ssh/allowed_signers
+git config --global gpg.ssh.allowedSignersFile ~/.ssh/allowed_signers
+# verify
+git config --get gpg.ssh.allowedSignersFile
+```
+
+#### Test with a signed commit
+
+```bash
+git commit --allow-empty -S -m "test: signed commits" # remove -S if signing is enabled globally
+```
+
 #### Tell git to sign commits (GPG)
 
 Win11: Install and configure [Gpg4Win](https://www.gpg4win.org/)
@@ -91,6 +109,12 @@ git config --global commit.gpgsign true
 # verify 
 git config --global --get gpg.format
 git config --global --get user.signingkey
+```
+
+#### Test with a signed commit
+
+```bash
+git commit --allow-empty -S -m "test: signed commits" # remove -S if signing is enabled globally
 ```
 
 ## Homelab
