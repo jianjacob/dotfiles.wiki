@@ -164,3 +164,66 @@ location @tinyauth_login {
   return 302 https://auth.example.com/login?redirect_uri=$scheme://$http_host$request_uri; # Replace with your app URL
 }
 ```
+
+### SSH key access between machines
+
+#### 1. Generate a key (on the client)
+```
+ssh-keygen -t ed25519 -f ~/.ssh/<name> -C "<comment>"
+```
+Use a separate key per machine/agent. Windows PowerShell: same command, keys live in `$env:USERPROFILE\.ssh`.
+
+#### 2. Install the public key on the server
+Linux/macOS client:
+```
+ssh-copy-id -i ~/.ssh/<name>.pub user@<host>
+```
+Windows client:
+```
+type $env:USERPROFILE\.ssh\<name>.pub | ssh user@<host> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+Manual: append the `.pub` contents to `~/.ssh/authorized_keys` on the server, then:
+```
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+```
+
+> [!TIP]
+> If you created the files with `sudo` or as root (e.g. setting up another user's key from your admin account), they'll be owned by root and sshd will silently ignore the key. Fix ownership with:
+> ```
+> sudo chown -R <user>: /home/<user>/.ssh
+> ```
+> The trailing `:` with no group means "that user's login group", which works even when the group name differs from the username. Not needed if you created the files as the target user or used `ssh-copy-id`.
+
+#### 3. Test (keep the existing session open)
+```
+ssh -i ~/.ssh/<name> -o PasswordAuthentication=no user@<host> whoami
+```
+First connect also saves the host key to `known_hosts` (needed for non-interactive use).
+
+#### 4. Optional client config (`~/.ssh/config`)
+```
+Host <alias>
+    HostName <host>
+    User <user>
+    IdentityFile ~/.ssh/<name>
+    IdentitiesOnly yes
+```
+
+#### 5. Harden the server
+> [!WARNING]
+> Only do this after step 3 works for **every** user who needs access, including your own admin user. Otherwise you'll lock yourself out of SSH.
+
+`/etc/ssh/sshd_config.d/10-hardening.conf`:
+```
+PasswordAuthentication no
+PermitRootLogin no
+AllowUsers user1 user2
+```
+```
+sudo sshd -t && sudo systemctl restart ssh
+```
+Test a fresh login in a new window before closing the old one.
+
+#### Troubleshooting
+> [!NOTE]
+> Key being ignored? Check `sudo journalctl -u ssh -n 30` for "bad ownership or modes". That points at wrong permissions on `~/.ssh` / `authorized_keys`, or the ownership issue in the tip above.
