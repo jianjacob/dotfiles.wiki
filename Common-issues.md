@@ -19,7 +19,7 @@ dig @127.0.0.1 -p 5453 google.com
 
 Delete `.runner*` files, run `./config.sh remove`, then continue with configuration process.
 
-### gh login invalid (in ssh session)
+### mac: gh login invalid (in ssh session)
 
 `security unlock-keychain ~/Library/Keychains/login.keychain-db`, type password, then run `gh auth status` to confirm you're logged in
 
