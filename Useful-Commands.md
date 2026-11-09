@@ -214,3 +214,11 @@ Test a fresh login in a new window before closing the old one.
 #### Troubleshooting
 > [!NOTE]
 > Key being ignored? Check `sudo journalctl -u ssh -n 30` for "bad ownership or modes". That points at wrong permissions on `~/.ssh` / `authorized_keys`, or the ownership issue in the tip above.
+
+## Docker
+
+### Full sha from registry
+
+```
+docker buildx imagetools inspect <image:version>
+```
